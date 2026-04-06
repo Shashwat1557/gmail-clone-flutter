@@ -77,7 +77,7 @@ class _EmailTileState extends State<EmailTile> {
                           widget.email.time,
                           style: GoogleFonts.roboto(
                             color: widget.email.isUnread
-                                ? const Color(0xFF4285F4)
+                                ? Colors.white
                                 : const Color(0xFF9E9E9E),
                             fontSize: 12,
                           ),

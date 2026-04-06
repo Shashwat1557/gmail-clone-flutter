@@ -216,38 +216,38 @@ class _InboxScreenState extends State<InboxScreen>
   Widget _buildComposeFAB() {
     return Material(
       color: Colors.transparent,
+      borderRadius: BorderRadius.circular(50),
       child: InkWell(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(50),
         onTap: () {},
+        splashColor: Colors.white24,
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4A90E2), Color(0xFF3B5FC0)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(28),
+            color: const Color(0xFF4A6CF7),
+            borderRadius: BorderRadius.circular(50),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4285F4).withOpacity(0.35),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                color: const Color(0xFF3D5AF1).withOpacity(0.45),
+                blurRadius: 16,
+                spreadRadius: 0,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.edit_rounded, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
+                const Icon(Icons.edit_outlined, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
                 Text(
                   'Compose',
                   style: GoogleFonts.roboto(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ],
