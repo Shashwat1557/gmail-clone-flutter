@@ -16,7 +16,6 @@ class InboxScreen extends StatefulWidget {
 
 class _InboxScreenState extends State<InboxScreen>
     with SingleTickerProviderStateMixin {
-  bool _isDrawerOpen = false;
   int _selectedNavIndex = 0;
   late AnimationController _drawerController;
   late Animation<double> _drawerAnimation;
@@ -30,16 +29,16 @@ class _InboxScreenState extends State<InboxScreen>
     _emails = List.from(mockEmails);
     _drawerController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 500),
     );
     _drawerAnimation = CurvedAnimation(
       parent: _drawerController,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Curves.easeInOut,
+      reverseCurve: Curves.easeInOut,
     );
     _overlayAnimation = CurvedAnimation(
       parent: _drawerController,
-      curve: Curves.easeOut,
+      curve: Curves.easeInOut,
     );
   }
 
@@ -50,14 +49,11 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   void _openDrawer() {
-    setState(() => _isDrawerOpen = true);
     _drawerController.forward();
   }
 
   void _closeDrawer() {
-    _drawerController.reverse().then((_) {
-      setState(() => _isDrawerOpen = false);
-    });
+    _drawerController.reverse();
   }
 
   @override
@@ -106,35 +102,31 @@ class _InboxScreenState extends State<InboxScreen>
               ],
             ),
           ),
-          // Drawer overlay + drawer
-          if (_isDrawerOpen) ...[
-            AnimatedBuilder(
-              animation: _overlayAnimation,
-              builder: (_, __) => GestureDetector(
+          // Drawer scrim overlay (always present, fades in/out)
+          AnimatedBuilder(
+            animation: _overlayAnimation,
+            builder: (_, __) {
+              final opacity = _overlayAnimation.value;
+              if (opacity == 0) return const SizedBox.shrink();
+              return GestureDetector(
                 onTap: _closeDrawer,
                 child: Container(
-                  color: Colors.black.withOpacity(0.5 * _overlayAnimation.value),
+                  color: Colors.black.withOpacity(0.55 * opacity),
                 ),
-              ),
+              );
+            },
+          ),
+          // Drawer — always in tree, slides from left
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(-1.0, 0),
+              end: Offset.zero,
+            ).animate(_drawerAnimation),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: GmailDrawer(onClose: _closeDrawer),
             ),
-            AnimatedBuilder(
-              animation: _drawerAnimation,
-              builder: (_, child) {
-                final dx = -1.0 + _drawerAnimation.value;
-                return Transform.translate(
-                  offset: Offset(
-                    MediaQuery.of(context).size.width * 0.82 * (dx),
-                    0,
-                  ),
-                  child: child,
-                );
-              },
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: GmailDrawer(onClose: _closeDrawer),
-              ),
-            ),
-          ],
+          ),
           // Compose FAB
           Positioned(
             bottom: 88,
@@ -156,59 +148,63 @@ class _InboxScreenState extends State<InboxScreen>
   Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: const Color(0xFF2C2C2E),
-          borderRadius: BorderRadius.circular(32),
-        ),
-        child: Row(
-          children: [
-            // Hamburger
-            GestureDetector(
-              onTap: _openDrawer,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14),
-                child: Icon(Icons.menu_rounded, color: Colors.white70, size: 24),
-              ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Hamburger
+          GestureDetector(
+            onTap: _openDrawer,
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.only(right: 16, top: 8, bottom: 8),
+              child: Icon(Icons.menu_rounded, color: Colors.white70, size: 26),
             ),
-            // Search text
-            Expanded(
-              child: Text(
-                'Search in emails',
-                style: GoogleFonts.roboto(
-                  color: const Color(0xFF9E9E9E),
-                  fontSize: 15,
-                ),
+          ),
+          // Search Pill
+          Expanded(
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2C2C2E),
+                borderRadius: BorderRadius.circular(28),
               ),
-            ),
-            // Avatar
-            GestureDetector(
-              onTap: () => showAccountModal(context),
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFF1A73E8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'S',
-                      style: GoogleFonts.roboto(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Search in emails',
+                  style: GoogleFonts.roboto(
+                    color: const Color(0xFF9E9E9E),
+                    fontSize: 16,
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 16),
+          // Avatar
+          GestureDetector(
+            onTap: () => showAccountModal(context),
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF1A73E8),
+              ),
+              child: Center(
+                child: Text(
+                  'S',
+                  style: GoogleFonts.roboto(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -261,7 +257,7 @@ class _InboxScreenState extends State<InboxScreen>
   Widget _buildBottomNav() {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF1C1C1E),
+        color: Color(0xFF262A33),
         border: Border(
           top: BorderSide(color: Color(0xFF2A2A2A), width: 0.5),
         ),
